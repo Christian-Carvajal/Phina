@@ -201,7 +201,7 @@ Official Phina logos live in `assets/`:
 
 ## Network Provenance & Credits
 
-Phina's Rust engine (`src/`) is written from scratch under `GPL-3.0-only`. The `v1.0.0` NNUE network (`phina-net-001`, checkpoint `SB 1550`, `networks/phina.nnue`) was trained with **Bullet** on open-licensed datasets:
+Phina's Rust engine (`src/`) is written from scratch under `GPL-3.0-only`. The initial `v1.0.0` NNUE network (`phina-net-001`, checkpoint `SB 1550`, `networks/phina.nnue`) was trained and provided by [NotKaede-11](https://github.com/NotKaede-11) using **Bullet** on open-licensed datasets:
 
 - **Incipit `cal2`** (CC BY 4.0, by **Adam Twiss**)
 - **Renegade `20k`** (CC0 1.0, by **Krisztian Peocz**)

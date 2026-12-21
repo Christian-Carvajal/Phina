@@ -8,7 +8,7 @@ Phina uses raw little-endian `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT` NNUE f
 - **Immutable Release Asset:** `phina-net-v1-6b15e7f0.nnue`
 - **Size:** `38,180,416` bytes
 - **SHA-256:** `6b15e7f0d49b38a5c81af753c8eed675cd6778e9e3c8ce028169a2dbcf7668dc` (verified by `default.sha256` and tracked in `manifest.json`)
-- **Provenance & Training Data:** Checkpoint `SB 1550`, trained with **Bullet** using **Incipit `cal2`** (CC BY 4.0, by **Adam Twiss**) and **Renegade `20k`** (CC0 1.0, by **Krisztian Peocz**).
+- **Provenance & Training Data:** Initial `v1.0.0` checkpoint (`SB 1550`), trained and provided by [NotKaede-11](https://github.com/NotKaede-11) using **Bullet** on **Incipit `cal2`** (CC BY 4.0, by **Adam Twiss**) and **Renegade `20k`** (CC0 1.0, by **Krisztian Peocz**).
 
 ## Versioning Convention
 
