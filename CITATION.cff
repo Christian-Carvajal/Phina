@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Phina Chess Engine"
+message: "If you reference or benchmark Phina Chess Engine in publications, rating lists, or software, please cite it using this metadata."
+type: software
+authors:
+  - given-names: "Christian Ezekiel"
+    family-names: "Carvajal"
+repository-code: "https://github.com/Christian-Carvajal/Phina"
+url: "https://github.com/Christian-Carvajal/Phina"
+abstract: "Zero-dependency Rust UCI chess engine with bit-exact AVX-512/AVX2/NEON (768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT NNUE evaluation, full Chess960 / DFRC support, and Lazy SMP search."
+keywords:
+  - chess-engine
+  - rust
+  - nnue
+  - uci
+  - chess960
+  - dfrc
+  - bitboard
+  - ccrl
+  - simd
+license: GPL-3.0-only
+version: "1.0.0"
+date-released: "2026-12-20"

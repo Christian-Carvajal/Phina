@@ -1,0 +1,25 @@
+[package]
+name = "phina"
+version = "1.0.0"
+edition = "2021"
+authors = ["Christian Ezekiel Carvajal"]
+description = "Phina: Zero-dependency Rust UCI chess engine with AVX-512/AVX2/NEON (768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT NNUE evaluation, Chess960 & DFRC support"
+license = "GPL-3.0-only"
+repository = "https://github.com/Christian-Carvajal/Phina"
+readme = "README.md"
+keywords = ["chess", "chess-engine", "uci", "nnue", "chess960"]
+categories = ["games"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

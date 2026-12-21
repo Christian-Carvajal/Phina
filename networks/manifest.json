@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "active_network": "phina-net-001",
+  "networks": [
+    {
+      "id": "phina-net-001",
+      "filename": "phina.nnue",
+      "release_asset": "phina-net-v1-6b15e7f0.nnue",
+      "architecture": "(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT",
+      "eval_scale": 400,
+      "accepted_bytes": [38180384, 38180416],
+      "disk_bytes": 38180416,
+      "sha256": "6b15e7f0d49b38a5c81af753c8eed675cd6778e9e3c8ce028169a2dbcf7668dc",
+      "introduced_in": "v1.0.0",
+      "status": "active"
+    }
+  ]
+}

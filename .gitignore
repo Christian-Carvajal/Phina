@@ -1,0 +1,30 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Compiled binaries and release bundles
+/dist/
+*.exe
+*.out
+*.so
+*.dylib
+*.dll
+
+# NNUE network binaries (distributed via GitHub Releases, verified via networks/default.sha256)
+networks/*.nnue
+*.nnue
+
+# Chess testing & tournament logs
+*.pgn
+*.epd.tmp
+*.log
+*.sprt
+
+# OS, Editor & Secret files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*

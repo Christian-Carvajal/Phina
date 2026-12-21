@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev, 'release/**']
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Shift-Left Build & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Verify zero external dependencies & network manifest
+        shell: bash
+        run: |
+          grep -q '"active_network"' networks/manifest.json
+          grep -q '"phina-net-001"' networks/manifest.json
+          ! awk '/^\[dependencies\]/{f=1;next} /^\[/{f=0} f && /^[A-Za-z0-9_-]+[[:space:]]*=/{found=1} END{exit !found}' Cargo.toml
+
+      - name: Download & verify canonical NNUE network (phina-net-001)
+        shell: bash
+        run: |
+          NET_URL="https://github.com/Christian-Carvajal/Phina/releases/download/networks/phina-net-v1-6b15e7f0.nnue"
+          EXPECTED_SHA="$(awk '{print tolower($1)}' networks/default.sha256)"
+          curl -fSL --retry 3 --retry-delay 2 "$NET_URL" -o networks/phina.nnue
+          if command -v sha256sum >/dev/null 2>&1; then
+            ACTUAL_SHA="$(sha256sum networks/phina.nnue | awk '{print tolower($1)}')"
+          else
+            ACTUAL_SHA="$(shasum -a 256 networks/phina.nnue | awk '{print tolower($1)}')"
+          fi
+          echo "Expected: $EXPECTED_SHA"
+          echo "Actual:   $ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+
+      - name: Clippy check (x86-64-v3 AVX2)
+        env:
+          RUSTFLAGS: "-C target-cpu=x86-64-v3"
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Clippy check (x86-64-v4 AVX-512+VNNI)
+        env:
+          RUSTFLAGS: "-C target-cpu=x86-64-v4 -C target-feature=+avx512vnni"
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build release with embedded NNUE (x86-64-v3)
+        env:
+          RUSTFLAGS: "-C target-cpu=x86-64-v3"
+        run: cargo build --release
+
+      - name: Run full test suite (Perft, FRC, DFRC, NNUE, Search, UCI)
+        env:
+          RUSTFLAGS: "-C target-cpu=x86-64-v3"
+        run: cargo test --release
+
+      - name: Verify bit-exact NNUE parity & deterministic bench
+        shell: bash
+        run: |
+          BIN="target/release/phina"
+          if [ -f "target/release/phina.exe" ]; then BIN="target/release/phina.exe"; fi
+          "$BIN" verify-nnue
+          N1="$("$BIN" bench 8 1 | awk '{print $1}')"
+          N2="$("$BIN" bench 8 1 | awk '{print $1}')"
+          echo "Bench run 1: $N1 nodes"
+          echo "Bench run 2: $N2 nodes"
+          test "$N1" = "$N2"

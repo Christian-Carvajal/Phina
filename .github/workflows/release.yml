@@ -1,0 +1,188 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: phina-windows-x86-64-avx512-vnni.exe
+            rustflags: "-C target-cpu=x86-64-v4 -C target-feature=+avx512vnni"
+            target: ""
+            bin: target/release/phina.exe
+            smoke: "false"
+          - os: windows-latest
+            artifact: phina-windows-x86-64-avx2-bmi2.exe
+            rustflags: "-C target-cpu=x86-64-v3"
+            target: ""
+            bin: target/release/phina.exe
+            smoke: "true"
+          - os: windows-latest
+            artifact: phina-windows-x86-64-avx2.exe
+            rustflags: "-C target-cpu=x86-64-v3 -C target-feature=-bmi2"
+            target: ""
+            bin: target/release/phina.exe
+            smoke: "true"
+          - os: windows-latest
+            artifact: phina-windows-x86-64-popcnt.exe
+            rustflags: "-C target-cpu=x86-64-v2"
+            target: ""
+            bin: target/release/phina.exe
+            smoke: "true"
+          - os: ubuntu-latest
+            artifact: phina-linux-x86-64-avx512-vnni
+            rustflags: "-C target-cpu=x86-64-v4 -C target-feature=+avx512vnni"
+            target: ""
+            bin: target/release/phina
+            smoke: "false"
+          - os: ubuntu-latest
+            artifact: phina-linux-x86-64-avx2-bmi2
+            rustflags: "-C target-cpu=x86-64-v3"
+            target: ""
+            bin: target/release/phina
+            smoke: "true"
+          - os: ubuntu-latest
+            artifact: phina-linux-x86-64-avx2
+            rustflags: "-C target-cpu=x86-64-v3 -C target-feature=-bmi2"
+            target: ""
+            bin: target/release/phina
+            smoke: "true"
+          - os: ubuntu-latest
+            artifact: phina-linux-x86-64-popcnt
+            rustflags: "-C target-cpu=x86-64-v2"
+            target: ""
+            bin: target/release/phina
+            smoke: "true"
+          - os: ubuntu-24.04-arm
+            artifact: phina-linux-aarch64-neon
+            rustflags: "-C target-feature=+neon"
+            target: ""
+            bin: target/release/phina
+            smoke: "true"
+          - os: macos-latest
+            artifact: phina-macos-aarch64-neon
+            rustflags: "-C target-cpu=apple-m1"
+            target: ""
+            bin: target/release/phina
+            smoke: "true"
+          - os: macos-latest
+            artifact: phina-macos-x86-64-avx2
+            rustflags: "-C target-cpu=x86-64-v3 -C target-feature=-bmi2"
+            target: "x86_64-apple-darwin"
+            bin: target/x86_64-apple-darwin/release/phina
+            smoke: "false"
+          - os: macos-latest
+            artifact: phina-macos-x86-64-popcnt
+            rustflags: "-C target-cpu=x86-64-v2"
+            target: "x86_64-apple-darwin"
+            bin: target/x86_64-apple-darwin/release/phina
+            smoke: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Download & verify canonical NNUE network (phina-net-001)
+        shell: bash
+        run: |
+          NET_URL="https://github.com/Christian-Carvajal/Phina/releases/download/networks/phina-net-v1-6b15e7f0.nnue"
+          EXPECTED_SHA="$(awk '{print tolower($1)}' networks/default.sha256)"
+          curl -fSL --retry 3 --retry-delay 2 "$NET_URL" -o networks/phina.nnue
+          if command -v sha256sum >/dev/null 2>&1; then
+            ACTUAL_SHA="$(sha256sum networks/phina.nnue | awk '{print tolower($1)}')"
+          else
+            ACTUAL_SHA="$(shasum -a 256 networks/phina.nnue | awk '{print tolower($1)}')"
+          fi
+          echo "Expected: $EXPECTED_SHA"
+          echo "Actual:   $ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+
+      - name: Build standalone release binary (embedded NNUE)
+        shell: bash
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          if [ -n "${{ matrix.target }}" ]; then
+            cargo build --release --target "${{ matrix.target }}"
+          else
+            cargo build --release
+          fi
+
+      - name: Package & verify standalone executable
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "${{ matrix.bin }}" "dist/${{ matrix.artifact }}"
+          SIZE=$(wc -c < "dist/${{ matrix.artifact }}")
+          echo "Artifact size: $SIZE bytes"
+          test "$SIZE" -gt 38000000
+          if [ "${{ matrix.smoke }}" = "true" ]; then
+            (cd dist && printf "uci\nisready\nposition startpos\ngo depth 4\nquit\n" | "./${{ matrix.artifact }}" | grep -q "bestmove ")
+            echo "Standalone embedded-NNUE smoke test PASSED."
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+
+  publish:
+    name: Publish Release Assets
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Include verified canonical network asset and license
+        shell: bash
+        run: |
+          NET_URL="https://github.com/Christian-Carvajal/Phina/releases/download/networks/phina-net-v1-6b15e7f0.nnue"
+          EXPECTED_SHA="$(awk '{print tolower($1)}' networks/default.sha256)"
+          curl -fSL --retry 3 --retry-delay 2 "$NET_URL" -o dist/phina-net-v1-6b15e7f0.nnue
+          ACTUAL_SHA="$(sha256sum dist/phina-net-v1-6b15e7f0.nnue | awk '{print tolower($1)}')"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          cp LICENSE dist/LICENSE.txt
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd dist
+          sha256sum phina-* LICENSE.txt > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/phina-*
+            dist/LICENSE.txt
+            dist/SHA256SUMS.txt
