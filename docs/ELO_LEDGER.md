@@ -15,6 +15,7 @@ Append-only scientific record of every verified build, SPRT/gauntlet test, and r
 | 2026-12-20 | P6 `v1.0.0` (inlined AVX2+BMI2 PGO) | `1,736,182` | `439k` / `1.33M` | `10+0.1` (`openings_50`) | `v0.1.0` baseline | `+131.2` cumulative gain | `+131.2` cumulative | - | `0 / 0` | RELEASE |
 | 2026-12-20 | `ep-zobrist-repetition` fix | `1,712,399` | `944k` / `2.69M` | `4+0.04` (`8moves_v3`) | 10-Engine Broad Gauntlet (400g) | `72-186-142` (`34.0%` vs ~3660 field) | `~3540 +/- 27` (BayesElo) | - | `0 / 0` | VERIFIED |
 | 2026-12-20 | `Phina 1.0.0` PGO (`v1.0.0`) | `1,712,399` | `944k` / `2.69M` | `8+0.08` (`8moves_v3`) | 10-Engine +/-150 CCRL 2+1 Gauntlet (5,000g) | `1488-1649-1863` (`48.4%` vs `3555` field) | **`3568 (+8 / -8)` CCRL 2+1 BayesElo** | - | **`0 / 0`** | OFFICIAL V1.0 |
+| 2026-12-21 | `nnue/phina-net-002` (`v1.1.0-dev`) | `1,663,688` | `659k` / `2.21M` | `8+0.08` (`8moves_v3`) | `phina-net-001` (6,094g) | `1451-1460-3183` (`49.93%`) | `-0.51 +/- 5.09` (penta) | - | `0 / 0` | ACTIVE DEV NET |
 
 ## Official 5,000-Game CCRL 2+1 Bayesian Elo Calibration (`Phina 1.0.0` PGO, `8+0.08`, `64 MB`, `1T`, `c=12`)
 

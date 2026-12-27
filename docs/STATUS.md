@@ -2,15 +2,16 @@
 
 Single-source-of-truth snapshot for **Phina Chess Engine**, created and maintained by **Christian Ezekiel Carvajal**. Updated on every milestone, verified SPRT merge, and release.
 
-## Current Release Snapshot
-- **Version:** `v1.0.0`
-- **Active Network:** `phina-net-001` (`networks/phina.nnue`, `38,180,416` bytes, SHA-256 `6b15e7f0d49b38a5c81af753c8eed675cd6778e9e3c8ce028169a2dbcf7668dc`)
+## Current Snapshot (`v1.1.0-dev` / `nnue/phina-net-002`)
+- **Latest Public Release:** `v1.0.0` (`phina-net-001`, calibrated at `3,568 (+8 / -8) Elo` CCRL 2+1 BayesElo over `5,000` games)
+- **Active Development Network:** `phina-net-002` (`networks/phina.nnue`, release asset `phina-net-v2-bcd882c3.nnue`, `38,180,416` bytes, SHA-256 `bcd882c354f414cff0c3b79af10c1c37d44aff01f9b41d40bed7ea3356aaa1fe`)
 - **Dependencies:** `0` external crates (`std` + `std::arch` only)
-- **Deterministic Bench (`bench 10 1`, PGO `AVX2+BMI2`):** `1,712,399` nodes
-- **4-Thread SMP Bench (`bench 10 4`, PGO `AVX2+BMI2`):** `5,079,866` nodes
-- **NNUE Parity Gate (`verify-nnue`):** `0` max diff (`126` FENs, `16,237` perft walk evals, `12,059` 4T SMP audit evals)
+- **Deterministic Bench (`bench 10 1`, native `AVX2+BMI2`, `phina-net-002`):** `1,663,688` nodes (`659k` nps)
+- **4-Thread SMP Bench (`bench 10 4`, native `AVX2+BMI2`, `phina-net-002`):** `4,620,684` nodes (`2.21M` nps)
+- **NNUE Parity Gate (`verify-nnue`, `phina-net-002`):** `0` max diff (`126` FENs, `16,237` perft walk evals, `14,663` 4T SMP audit evals)
 - **Automated Test Suite (`cargo test --release`):** `20 / 20` passed (Standard, FRC, asymmetric DFRC perft + NNUE parity, search rules, UCI)
-- **Official 5,000-Game CCRL 2+1 Bayesian Elo Calibration (`8+0.08`, 10 engines within `+/- 120` Elo):** **`3,568 (+8 / -8) Elo`** via `bayeselo.exe` (`1,488W - 1,649L - 1,863D`, `48.4%`, `0` Phina warnings/forfeits/illegal moves/crashes; see [ELO_LEDGER.md](ELO_LEDGER.md))
+- **Head-to-Head Parity Check (`phina-net-002` vs `phina-net-001`, `8+0.08`, `6,094` games):** `1,451W - 1,460L - 3,183D` (`49.93%`, `-0.51 +/- 5.09` pentinomial Elo, `0` timeouts/crashes; see [ELO_LEDGER.md](ELO_LEDGER.md))
+- **Official `v1.0.0` 5,000-Game CCRL 2+1 Bayesian Elo Calibration (`8+0.08`, 10 engines within `+/- 120` Elo):** **`3,568 (+8 / -8) Elo`** via `bayeselo.exe` (`1,488W - 1,649L - 1,863D`, `48.4%`, `0` Phina warnings/forfeits/illegal moves/crashes; see [ELO_LEDGER.md](ELO_LEDGER.md))
 
 ## Completed Foundation Pillars (`v0.1.0` -> `v1.0.0`)
 1. `fix/core-correctness`: Fixed repetition off-by-one bug, added Cuckoo upcoming-repetition detection, 50-move mate priority, draw-score randomization, and persistent `WorkerPool` (`+96.2 Elo` vs `v0.1.0`).

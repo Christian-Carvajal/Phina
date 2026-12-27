@@ -32,7 +32,7 @@
 
 ## Overview
 
-Phina is a clean-room, open-source Rust chess engine engineered from first principles for **Standard Chess**, **Chess960 (Fischer Random Chess / FRC)**, and **Double Fischer Random Chess (DFRC)**. It pairs a zero-dependency standard-library Rust core (`std` + `std::arch` only) with a high-throughput quantized NNUE evaluator (`phina-net-001`, `networks/phina.nnue`), governed by a Shift-Left verification discipline where every search and SIMD change must pass bit-exact parity (`0` cp max diff), single-thread node determinism, and Fastchess SPRT testing.
+Phina is a clean-room, open-source Rust chess engine engineered from first principles for **Standard Chess**, **Chess960 (Fischer Random Chess / FRC)**, and **Double Fischer Random Chess (DFRC)**. It pairs a zero-dependency standard-library Rust core (`std` + `std::arch` only) with a high-throughput quantized NNUE evaluator (`phina-net-002`, `networks/phina.nnue`), governed by a Shift-Left verification discipline where every search and SIMD change must pass bit-exact parity (`0` cp max diff), single-thread node determinism, and Fastchess SPRT testing.
 
 ## Strength & Calibration
 
@@ -95,13 +95,13 @@ Every executable embeds `phina.nnue` (`phina-net-001`) and runs standalone. Veri
 
 ## Architecture Highlights
 
-- **NNUE Evaluation (`phina-net-001`, `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT`):**
+- **NNUE Evaluation (`phina-net-002`, `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT`):**
   - **Native Standard, Chess960 (FRC), and Double Fischer Random Chess (DFRC) Architecture:** Independent White and Black 16-king-bucket perspectives with horizontal mirroring (`12,288` features per perspective) and a per-thread `[2][2][16]` Finny Table evaluate arbitrary asymmetric DFRC back ranks and king-bucket castling transitions natively.
   - CReLU + bit-exact PairwiseMul feature transformer (`1536x2 -> 1536` `uint8` in `[0..127]`).
   - Sparse `int8` L1 with branchless NNZ extraction and pre-activation residual skip, dual `CReLU || SCReLU` L2, SCReLU L3, and 8-bucket incremental PSQT.
   - Lazy per-thread accumulator stack with 1-ply direct `DirtyMove` fast paths.
   - Multi-ISA SIMD backends: AVX-512+VNNI (`x86-64-v4`), inlined AVX2+BMI2 (`x86-64-v3`), ARM64 NEON (`aarch64`), and portable scalar reference, all verified to `0` cp max difference.
-  - Versioned network registry ([networks/manifest.json](networks/manifest.json)) supporting clean upgrades to future network generations (`phina-net-002+`).
+  - Versioned network registry ([networks/manifest.json](networks/manifest.json)) supporting clean upgrades across network generations (`phina-net-002+`).
 - **Search & Evaluation Calibration:**
   - Iterative deepening with aspiration windows, Principal Variation Search (PVS), and Quiescence Search.
   - 4-entry 64-byte cache-line clustered Transposition Table with parallel `clear()` and age/depth replacement.
@@ -199,12 +199,9 @@ Official Phina logos live in `assets/`:
 - [assets/phina.png](assets/phina.png) (`1024x1024` transparent PNG logo for README, chess GUIs, tournament runners, and CCRL listings)
 - [assets/phina.svg](assets/phina.svg) (scalable vector version)
 
-## Network Provenance & Credits
+## Network Provenance
 
-Phina's Rust engine (`src/`) is written from scratch under `GPL-3.0-only`. The initial `v1.0.0` NNUE network (`phina-net-001`, checkpoint `SB 1550`, `networks/phina.nnue`) was trained and provided by [NotKaede-11](https://github.com/NotKaede-11) using **Bullet** on open-licensed datasets:
-
-- **Incipit `cal2`** (CC BY 4.0, by **Adam Twiss**)
-- **Renegade `20k`** (CC0 1.0, by **Krisztian Peocz**)
+Phina's Rust engine (`src/`) is written from scratch under `GPL-3.0-only`. The active default NNUE network (`phina-net-002`, `networks/phina.nnue`) is Phina's original `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT` network trained by **Christian Ezekiel Carvajal** (checksum tracked in [networks/default.sha256](networks/default.sha256) and [networks/manifest.json](networks/manifest.json)).
 
 ## Author & License
 
