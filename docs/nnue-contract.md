@@ -1,4 +1,4 @@
-# Frozen NNUE Contract (`phina-net-001`)
+# Frozen NNUE Contract (`phina-net-001` / `phina-net-002`)
 
 Single source of truth for Phina's `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT` network.
 

@@ -6,7 +6,7 @@ Phina uses raw little-endian `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT` NNUE f
 
 - **Canonical Filename:** `phina.nnue`
 - **Immutable Release Asset:** `phina-net-v2-bcd882c3.nnue`
-- **Target Version:** `v1.1.0-dev` (unreleased)
+- **Introduced In:** `v1.1.0`
 - **Size:** `38,180,416` bytes
 - **SHA-256:** `bcd882c354f414cff0c3b79af10c1c37d44aff01f9b41d40bed7ea3356aaa1fe` (verified by `default.sha256` and tracked in `manifest.json`)
 - **Author:** Christian Ezekiel Carvajal

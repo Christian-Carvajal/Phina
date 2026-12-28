@@ -23,7 +23,7 @@
       "accepted_bytes": [38180384, 38180416],
       "disk_bytes": 38180416,
       "sha256": "bcd882c354f414cff0c3b79af10c1c37d44aff01f9b41d40bed7ea3356aaa1fe",
-      "introduced_in": "v1.1.0-dev",
+      "introduced_in": "v1.1.0",
       "status": "active"
     }
   ]

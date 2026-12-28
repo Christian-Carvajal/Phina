@@ -2,6 +2,16 @@
 
 All notable changes to Phina are documented in this file.
 
+## [1.1.0] - 2026-12-28
+
+### Verified Strength (`3,581 (+8 / -8)` CCRL 2+1 Bayesian Elo, `+13 Elo` over `v1.0.0`)
+- **Official 5,000-Game Calibration:** Rated **`3,581 (+8 / -8) Elo`** via Remi Coulom's `bayeselo.exe` across 5,000 Fastchess games (`500` games per engine against 10 CCRL Blitz 2+1 engines within `+/- 120 Elo`, `8+0.08`, `Hash=64 MB`, `Threads=1`, `8moves_v3.epd`, `1,563W - 1,532L - 1,905D`, **`50.31%`**, `38.1%` draws, `0` Phina warnings, `0` time forfeits, `0` illegal moves, `0` crashes).
+
+### Changed
+- **Original Default NNUE Network (`phina-net-002`):** Replaced `phina-net-001` with Phina's original `(768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT` network `phina-net-002` (`phina-net-v2-bcd882c3.nnue`, `38,180,416` bytes, SHA-256 `bcd882c354f414cff0c3b79af10c1c37d44aff01f9b41d40bed7ea3356aaa1fe`), embedded at compile time across all release binaries.
+- **Verification & Bench Signature:** Verified `0` max cp diff across scalar, AVX2+BMI2, AVX-512+VNNI, ARM64 NEON, color symmetry, perft walk, and 4T SMP audit (`verify-nnue`), `20 / 20` passing release tests, and deterministic `bench 10 1` signature of `1,663,688` nodes (`972k nps` PGO `x86-64-v3`).
+- **Release Infrastructure:** Updated `networks/manifest.json`, `networks/default.sha256`, CI/Release workflows, and CCRL submission documentation for `v1.1.0`.
+
 ## [1.0.0] - 2026-12-20
 
 ### Flagship Debut (`3,568 (+8 / -8)` CCRL 2+1 Bayesian Elo)

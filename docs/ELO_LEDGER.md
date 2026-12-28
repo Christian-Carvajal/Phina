@@ -16,12 +16,12 @@ Append-only scientific record of every verified build, SPRT/gauntlet test, and r
 | 2026-12-20 | `ep-zobrist-repetition` fix | `1,712,399` | `944k` / `2.69M` | `4+0.04` (`8moves_v3`) | 10-Engine Broad Gauntlet (400g) | `72-186-142` (`34.0%` vs ~3660 field) | `~3540 +/- 27` (BayesElo) | - | `0 / 0` | VERIFIED |
 | 2026-12-20 | `Phina 1.0.0` PGO (`v1.0.0`) | `1,712,399` | `944k` / `2.69M` | `8+0.08` (`8moves_v3`) | 10-Engine +/-150 CCRL 2+1 Gauntlet (5,000g) | `1488-1649-1863` (`48.4%` vs `3555` field) | **`3568 (+8 / -8)` CCRL 2+1 BayesElo** | - | **`0 / 0`** | OFFICIAL V1.0 |
 | 2026-12-21 | `nnue/phina-net-002` (`v1.1.0-dev`) | `1,663,688` | `659k` / `2.21M` | `8+0.08` (`8moves_v3`) | `phina-net-001` (6,094g) | `1451-1460-3183` (`49.93%`) | `-0.51 +/- 5.09` (penta) | - | `0 / 0` | ACTIVE DEV NET |
-| 2026-12-27 | `Phina-net-002` PGO (`v1.1.0-dev`) | `1,663,688` | `972k` / `2.21M` | `8+0.08` (`8moves_v3`) | 10-Engine +/-150 CCRL 2+1 Gauntlet (5,000g) | `1563-1532-1905` (`50.31%` vs `3555` field) | **`3581 (+8 / -8)` CCRL 2+1 BayesElo** | - | **`0 / 0`** | DEV BASELINE |
+| 2026-12-27 | `Phina 1.1.0` PGO (`v1.1.0`, `phina-net-002`) | `1,663,688` | `972k` / `2.21M` | `8+0.08` (`8moves_v3`) | 10-Engine +/-150 CCRL 2+1 Gauntlet (5,000g) | `1563-1532-1905` (`50.31%` vs `3555` field) | **`3581 (+8 / -8)` CCRL 2+1 BayesElo** | - | **`0 / 0`** | OFFICIAL V1.1 |
 
-## 5,000-Game CCRL 2+1 Bayesian Elo Calibration (`Phina-net-002` PGO, `8+0.08`, `64 MB`, `1T`, `c=12`)
+## Official 5,000-Game CCRL 2+1 Bayesian Elo Calibration (`Phina 1.1.0` PGO, `phina-net-002`, `8+0.08`, `64 MB`, `1T`, `c=12`)
 
 - **Tooling:** Fastchess v1.8.3-alpha (`500` games per opponent, `250` pairs from `8moves_v3.epd`, `3h 06m 32s`) + Remi Coulom's `bayeselo.exe` (`mm`, `exactdist`, anchored via least-squares offset across all 10 official CCRL Blitz 2+1 `1CPU` ratings).
-- **Binary:** `Phina-net-002` LLVM PGO (`AVX2+BMI2`, `x86-64-v3`, `Hash=64 MB`, `Threads=1`, `8+0.08`, `1,663,688` bench nodes at `972k nps`).
+- **Binary:** `Phina 1.1.0` LLVM PGO (`phina-net-002`, `AVX2+BMI2`, `x86-64-v3`, `Hash=64 MB`, `Threads=1`, `8+0.08`, `1,663,688` bench nodes at `972k nps`).
 - **Reliability across all 5,000 games:** `0` Phina warnings, `0` Phina time forfeits, `0` Phina illegal moves, `0` crashes (`53` opponent illegal-move forfeits from `Willow 4.0`).
 - **Calibrated CCRL Blitz (`2+1`, 1CPU) Rating:** **`3,581 (+8 / -8) Elo`** (`1,563W - 1,532L - 1,905D`, `50.31%`, `38.1%` draws; `+13 Elo` over `Phina 1.0.0`).
 
@@ -32,7 +32,7 @@ Append-only scientific record of every verified build, SPRT/gauntlet test, and r
 | `Koivisto 9.0` | `3632` | `3686` | `69 - 233 - 198` | `33.6%` | `-118.3 +/- 19.2` |
 | `Velvet 8.1.1` | `3648` | `3667` | `74 - 211 - 215` | `36.3%` | `-97.7 +/- 20.9` |
 | `Viridithas 12.0.0` | `3601` | `3607` | `128 - 169 - 203` | `45.9%` | `-28.6 +/- 20.7` |
-| **`Phina-net-002`** | **Calibrated** | **`3581 (+8/-8)`** | **`1563 - 1532 - 1905`** | **`50.31%`** | **Reference (`5,000` games)** |
+| **`Phina 1.1.0`** | **Calibrated** | **`3581 (+8/-8)`** | **`1563 - 1532 - 1905`** | **`50.31%`** | **Reference (`5,000` games)** |
 | `Stormphrax 4.1.0` | `3580` | `3562` | `163 - 133 - 204` | **`53.0%`** | **`+20.9 +/- 21.0`** |
 | `akimbo 1.0.0` | `3568` | `3559` | `152 - 116 - 232` | **`53.6%`** | **`+25.1 +/- 18.8`** |
 | `Renegade 1.0.0` | `3457` | `3438` | `272 - 61 - 167` | **`71.1%`** | **`+156.4 +/- 23.5`** |
