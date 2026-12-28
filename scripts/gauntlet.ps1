@@ -1,6 +1,6 @@
 param(
     [string]$Candidate = '',
-    [string]$CandidateName = 'Phina-1.0.0',
+    [string]$CandidateName = 'Phina-1.1.0',
     [Parameter(Mandatory = $true)]
     [string]$EnginesDir,
     [string]$Fastchess = $(if ($env:PHINA_FASTCHESS) { $env:PHINA_FASTCHESS } else { 'fastchess' }),

@@ -1,6 +1,6 @@
 [package]
 name = "phina"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 authors = ["Christian Ezekiel Carvajal"]
 description = "Phina: Zero-dependency Rust UCI chess engine with AVX-512/AVX2/NEON (768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT NNUE evaluation, Chess960 & DFRC support"

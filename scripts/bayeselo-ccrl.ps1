@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$PgnPath,
-    [string]$TargetEngine = 'Phina-1.0.0',
+    [string]$TargetEngine = 'Phina-1.1.0',
     [string]$BayesEloExe = $(if ($env:PHINA_BAYESELO) { $env:PHINA_BAYESELO } else { 'bayeselo' })
 )
 

@@ -13,7 +13,7 @@ use crate::search::{search_position_with_pool, SearchConfig, WorkerPool};
 use crate::time::SearchLimit;
 use crate::verify::run_full_verification;
 
-pub const ENGINE_NAME: &str = "Phina 1.0.0";
+pub const ENGINE_NAME: &str = "Phina 1.1.0";
 pub const ENGINE_AUTHOR: &str = "Christian Ezekiel Carvajal";
 
 pub struct UciEngine {

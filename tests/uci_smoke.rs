@@ -28,7 +28,7 @@ fn uci_protocol_smoke_test() {
     assert!(output.status.success(), "phina exited with error");
     let stdout = String::from_utf8_lossy(&output.stdout);
 
-    assert!(stdout.contains("id name Phina 1.0.0"), "missing id name");
+    assert!(stdout.contains("id name Phina 1.1.0"), "missing id name");
     assert!(
         stdout.contains("id author Christian Ezekiel Carvajal"),
         "missing id author"
