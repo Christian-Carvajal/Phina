@@ -375,6 +375,16 @@ async function main() {
     fs.copyFileSync(path.join(repoRoot, "assets", "phina.png"), path.join(distDir, "assets", "og-card.png"));
   }
 
+  // Copy static root verification files (e.g. Google Search Console, Bing Webmaster)
+  const publicDir = path.join(__dirname, "public");
+  if (fs.existsSync(publicDir)) {
+    for (const entry of fs.readdirSync(publicDir, { withFileTypes: true })) {
+      if (entry.isFile()) {
+        fs.copyFileSync(path.join(publicDir, entry.name), path.join(distDir, entry.name));
+      }
+    }
+  }
+
   // Generate sitemap.xml
   const lastMod = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteData.siteUrl}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`;
