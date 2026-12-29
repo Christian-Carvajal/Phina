@@ -6,7 +6,7 @@ authors:
   - given-names: "Christian Ezekiel"
     family-names: "Carvajal"
 repository-code: "https://github.com/Christian-Carvajal/Phina"
-url: "https://github.com/Christian-Carvajal/Phina"
+url: "https://christian-carvajal.github.io/Phina/"
 abstract: "Zero-dependency Rust UCI chess engine with bit-exact AVX-512/AVX2/NEON (768x16 -> 1536)x2 -> 16 -> 32 -> 1 + PSQT NNUE evaluation, full Chess960 / DFRC support, and Lazy SMP search."
 keywords:
   - chess-engine

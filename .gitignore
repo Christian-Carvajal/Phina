@@ -5,6 +5,7 @@
 
 # Compiled binaries and release bundles
 /dist/
+/site/dist/
 *.exe
 *.out
 *.so

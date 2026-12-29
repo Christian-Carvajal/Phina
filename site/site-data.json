@@ -1,0 +1,43 @@
+{
+  "siteUrl": "https://christian-carvajal.github.io/Phina/",
+  "repo": "Christian-Carvajal/Phina",
+  "engineName": "Phina Chess Engine",
+  "shortName": "Phina",
+  "author": "Christian Ezekiel Carvajal",
+  "authorUrl": "https://github.com/Christian-Carvajal",
+  "license": "GPL-3.0-only",
+  "licenseLabel": "GNU GPL v3.0",
+  "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+  "alternateNames": [
+    "Phina",
+    "Phina Engine",
+    "Phina UCI",
+    "Phiina Chess Engine"
+  ],
+  "localCalibration": {
+    "version": "1.1.0",
+    "elo": "3,581 Elo (+8 / -8)",
+    "eloShort": "3,581 Elo",
+    "score": "50.31% (+13 vs v1.0.0)",
+    "games": "5,000",
+    "opponents": "10",
+    "timeControl": "8+0.08",
+    "parityChecks": "29,937",
+    "bench1T": "1,663,688 nodes (972k nps)",
+    "bench4T": "4,620,684 nodes (2.21M nps)"
+  },
+  "cci": {
+    "listUrl": "https://computer-chess-index.github.io/cci/",
+    "profileUrl": "https://computer-chess-index.github.io/cci/EngineDetails.html?engine=Phina",
+    "jsonUrl": "https://raw.githubusercontent.com/computer-chess-index/cci/main/engines/Phina.json",
+    "ratedVersion": "1.0.0",
+    "latestIndexedVersion": "1.1.0",
+    "latestIndexedDate": "2026-12-28",
+    "e1Vltc": "3,403 Elo (+/- 31, 268g)",
+    "e1Ltc": "3,379 Elo (+/- 36, 208g)",
+    "p1Vltc": "3,576 Elo (+/- 119, 28g)",
+    "p1Ltc": "3,470 Elo (+/- 48, 112g)",
+    "heroSummary": "3,403 E1 / 3,576 P1 VLTC (v1.0.0)"
+  },
+  "additionalRatings": []
+}

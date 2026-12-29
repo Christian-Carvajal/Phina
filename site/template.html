@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phina Chess Engine v{{VERSION}} | Free Rust UCI Engine for Standard Chess, Chess960 &amp; DFRC</title>
+  <meta name="description" content="Phina Chess Engine v{{VERSION}} by {{AUTHOR}}: free, open-source Rust UCI chess engine rated on Computer Chess Index (CCI) and calibrated at {{CAL_ELO_SHORT}} CCRL Blitz Elo for Standard Chess, Chess960, and DFRC.">
+  <meta name="author" content="{{AUTHOR}}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#130F0C">
+  <link rel="canonical" href="{{SITE_URL}}">
+  <link rel="icon" type="image/png" href="assets/phina.png">
+  <link rel="apple-touch-icon" href="assets/phina.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ENGINE_NAME}}">
+  <meta property="og:title" content="Phina Chess Engine v{{VERSION}} | Rust UCI Engine by {{AUTHOR}}">
+  <meta property="og:description" content="Free, open-source Rust UCI chess engine tracked on Computer Chess Index (CCI) and calibrated at {{CAL_ELO_SHORT}} CCRL Blitz Elo.">
+  <meta property="og:url" content="{{SITE_URL}}">
+  <meta property="og:image" content="{{SITE_URL}}assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Phina Chess Engine emblem: black cat inside a golden ring on dark obsidian">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Phina Chess Engine v{{VERSION}} by {{AUTHOR}}">
+  <meta name="twitter:description" content="Open-source Rust UCI chess engine rated on CCI and calibrated at {{CAL_ELO_SHORT}} CCRL Blitz Elo.">
+  <meta name="twitter:image" content="{{SITE_URL}}assets/og-card.png">
+  <script type="application/ld+json">
+{{JSON_LD}}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Hallmark · v2.0.0 · theme: custom (Obsidian & Gold Salon) · genre: atmospheric · posture: restrained · hero: stage · nav: emblem-inline · footer: about-colophon · job: download */
+    /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · anchored header with Phina emblem, merged About Phina into semantic footer, wired WAI-ARIA tablist keyboard arrows and build-time data sync */
+    /* Hallmark · dismissed 58 · the page carries full GUI setup steps, verified CCI/CCRL rating rows, and a six-question user Q&A explicitly requested by the author */
+
+    :root {
+      --ebony: #130F0C;
+      --ebony-deep: #0E0B09;
+      --walnut: #1C1611;
+      --espresso: #261E17;
+      --border: #3D3024;
+      --ivory: #F4EDE2;
+      --sand: #C1B19C;
+      --gold: #E6C034;
+      --gold-hover: #F1CE4D;
+      --gold-ink: #161109;
+      --eye: #D8DC4D;
+      --font-display: "Cormorant Garamond", Georgia, serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+      --font-mono: "Fira Code", monospace;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-20: 80px;
+      --space-32: 128px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --z-nav: 40;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--space-20);
+      overflow-x: clip;
+      scrollbar-color: var(--border) var(--ebony);
+    }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: var(--ebony);
+      color: var(--ivory);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      caret-color: var(--gold);
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection {
+      background: var(--gold);
+      color: var(--gold-ink);
+    }
+    a { color: inherit; text-underline-offset: 0.2em; }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+      transition: none;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-8);
+    }
+
+    /* Emblem-Anchored Salon Header */
+    header.salon-bar {
+      background: var(--ebony);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: var(--z-nav);
+    }
+    .bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: var(--space-6);
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-lockup img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold);
+    }
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--sand);
+      padding-left: var(--space-2);
+      border-left: 1px solid var(--border);
+    }
+    nav.primary-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+    }
+    nav.primary-nav a.nav-link {
+      position: relative;
+      text-decoration: none;
+      color: var(--sand);
+      font-size: 0.94rem;
+      font-weight: 500;
+      white-space: nowrap;
+      padding: var(--space-2) 0;
+      transition: color 0.15s ease-out;
+    }
+    nav.primary-nav a.nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.2s ease-out;
+    }
+    nav.primary-nav a.nav-link:hover { color: var(--ivory); }
+    nav.primary-nav a.nav-link:hover::after { transform: scaleX(1); }
+    .nav-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+    .nav-gh {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2) var(--space-4);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+    }
+    .nav-gh:hover { border-color: var(--gold); background: var(--walnut); }
+    .nav-gh:active { transform: translateY(1px); }
+
+    /* Asymmetric Emblem Stage Hero */
+    .hero {
+      padding: var(--space-16) 0 var(--space-16);
+      background: var(--ebony);
+      color: var(--ivory);
+    }
+    .hero-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-12);
+      align-items: center;
+    }
+    .hero-copy { min-width: 0; }
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 6.2vw, 5.5rem);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-5);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .hero-lede {
+      font-size: 1.12rem;
+      color: var(--sand);
+      max-width: 48ch;
+      margin: 0 0 var(--space-8);
+    }
+    .hero-lede strong { color: var(--ivory); font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-10);
+    }
+    .btn-gold {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-3) var(--space-6);
+      background: var(--gold);
+      color: var(--gold-ink);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+    }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-gold:active { transform: translateY(1px); }
+
+    .link-ivory {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-3) var(--space-4);
+      color: var(--ivory);
+      font-size: 0.95rem;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      white-space: nowrap;
+    }
+    .link-ivory:hover { color: var(--gold); }
+
+    .ledger-figures {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border);
+    }
+    .fig-num {
+      font-family: var(--font-display);
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .fig-desc {
+      font-size: 0.88rem;
+      color: var(--sand);
+      margin-top: var(--space-1);
+    }
+
+    /* Walnut Emblem Plinth */
+    .emblem-plinth {
+      background: var(--walnut);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-10) var(--space-8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-5);
+      margin: 0;
+      min-width: 0;
+    }
+    .emblem-plinth img {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+    .plinth-caption {
+      font-size: 0.92rem;
+      color: var(--sand);
+      margin: 0;
+      max-width: 34ch;
+    }
+    .plinth-caption strong { color: var(--ivory); }
+
+    /* Sections on varied surface ladder */
+    section.walnut-band {
+      background: var(--walnut);
+      color: var(--ivory);
+      padding: var(--space-20) 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    section.ebony-band {
+      background: var(--ebony);
+      color: var(--ivory);
+      padding: var(--space-32) 0;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 0 0 var(--space-3);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+    .sec-intro {
+      color: var(--sand);
+      max-width: 58ch;
+      margin: 0 0 var(--space-8);
+    }
+
+    /* OS Download Tabs + Panel */
+    .os-tabs {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+    }
+    .os-tab {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-5);
+      background: var(--ebony);
+      color: var(--sand);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .os-tab:hover { border-color: var(--gold); color: var(--ivory); }
+    .os-tab:active { transform: translateY(1px); }
+    .os-tab[aria-selected="true"] {
+      background: var(--gold);
+      color: var(--gold-ink);
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
+    .dl-panel {
+      background: var(--ebony);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    .dl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-5) 0;
+      flex-wrap: wrap;
+    }
+    .dl-item + .dl-item { border-top: 1px solid var(--border); }
+    .dl-item strong { display: block; font-size: 1rem; }
+    .dl-item span { font-size: 0.9rem; color: var(--sand); }
+    .dl-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2) var(--space-4);
+      background: var(--espresso);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dl-link:hover { border-color: var(--gold); }
+    .dl-link:active { transform: translateY(1px); }
+
+    /* Guided Setup + Terminal Check Split */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+      align-items: start;
+    }
+    .setup-box {
+      background: var(--ebony);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+    }
+    .setup-box h3 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      margin: 0 0 var(--space-3);
+      color: var(--gold);
+      line-height: 1.15;
+    }
+    .setup-box p {
+      margin: 0 0 var(--space-4);
+      color: var(--sand);
+      font-size: 0.94rem;
+      max-width: 52ch;
+    }
+    .setup-steps {
+      margin: 0;
+      padding-left: var(--space-5);
+      color: var(--sand);
+      font-size: 0.94rem;
+    }
+    .setup-steps li { margin-bottom: var(--space-3); max-width: 52ch; }
+    .setup-steps li:last-child { margin-bottom: 0; }
+    .setup-steps strong { color: var(--ivory); }
+
+    .term-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .term-head h3 { margin: 0; }
+    .copy-btn {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      background: var(--espresso);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .copy-btn:active { transform: translateY(1px); }
+
+    pre.uci-snippet {
+      margin: 0 0 var(--space-4);
+      padding: var(--space-4);
+      background: var(--ebony-deep);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .term-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--sand);
+    }
+
+    /* Ratings & Independent Testing (CCI + CCRL Calibration + Extensible External Lists) */
+    .ratings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+      align-items: start;
+    }
+    .rating-panel {
+      background: var(--walnut);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-8);
+    }
+    .rating-panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      margin: 0 0 var(--space-3);
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .rating-panel p {
+      margin: 0 0 var(--space-5);
+      color: var(--sand);
+      max-width: 52ch;
+    }
+    .rating-panel strong { color: var(--ivory); }
+
+    .score-list {
+      margin: 0 0 var(--space-5);
+      display: grid;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-4);
+      padding: var(--space-3) 0;
+      font-size: 0.94rem;
+    }
+    .score-row + .score-row { border-top: 1px solid var(--border); }
+    .score-row dt { color: var(--sand); }
+    .score-row dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--ivory);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .ext-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+    }
+    .ext-links a {
+      color: var(--gold);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .ext-links a:hover { color: var(--eye); }
+
+    /* Inside Phina (Asymmetric 1 Lead + 2 Technical Blocks) */
+    .craft-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+    .craft-lead {
+      background: var(--ebony);
+      color: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-8);
+    }
+    .craft-lead h3 {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      margin: 0 0 var(--space-3);
+      color: var(--gold);
+    }
+    .craft-lead p {
+      margin: 0 0 var(--space-4);
+      color: var(--sand);
+      max-width: 52ch;
+    }
+    .craft-lead p:last-child { margin-bottom: 0; }
+    .craft-stack {
+      display: grid;
+      gap: var(--space-6);
+    }
+    .craft-note {
+      border-top: 1px solid var(--border);
+      padding-top: var(--space-5);
+    }
+    .craft-note h3 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      margin: 0 0 var(--space-2);
+    }
+    .craft-note p {
+      margin: 0;
+      color: var(--sand);
+      max-width: 54ch;
+    }
+
+    /* Common Questions */
+    .qa-list {
+      border-top: 1px solid var(--border);
+      max-width: 70ch;
+    }
+    details.qa-item {
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-5) 0;
+    }
+    details.qa-item summary {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--ivory);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      min-height: 44px;
+    }
+    details.qa-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+    details.qa-item[open] summary::after { content: "-"; }
+    details.qa-item p {
+      margin: var(--space-3) 0 0;
+      color: var(--sand);
+      max-width: 64ch;
+    }
+
+    /* Semantic Footer / About Phina */
+    footer.site-footer {
+      background: var(--walnut);
+      color: var(--ivory);
+      padding: var(--space-16) 0 var(--space-20);
+      border-top: 1px solid var(--border);
+    }
+    .creator-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: center;
+    }
+    .creator-row img { width: 112px; height: 112px; object-fit: contain; }
+    .creator-row h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+      margin: 0 0 var(--space-2);
+      line-height: 1.1;
+    }
+    .creator-row p {
+      margin: 0 0 var(--space-5);
+      color: var(--sand);
+      max-width: 62ch;
+    }
+    .creator-links {
+      display: flex;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+    }
+    .creator-links a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .creator-links a:hover { text-decoration: underline; }
+
+    @media (max-width: 960px) {
+      .container { padding: 0 var(--space-4); }
+      .hero-stage, .setup-grid, .ratings-grid, .craft-split, .creator-row { grid-template-columns: minmax(0, 1fr); }
+      .ledger-figures { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+      section.ebony-band { padding: var(--space-16) 0; }
+      nav.primary-nav a.nav-link:not(.nav-keep), .nav-sep, .brand-ver { display: none; }
+      nav.primary-nav { gap: var(--space-4); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="salon-bar">
+    <div class="container bar-inner">
+      <a class="brand-lockup" href="#top">
+        <img src="assets/phina.png" alt="Phina Chess Engine emblem" width="36" height="36">
+        <span class="brand-name">{{SHORT_NAME}}</span>
+        <span class="brand-ver">{{VERSION}}</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link nav-keep" href="#downloads">Download</a>
+        <a class="nav-link" href="#ratings">Ratings</a>
+        <a class="nav-link" href="#craft">Engine</a>
+        <a class="nav-link" href="#qa">Q&amp;A</a>
+        <a class="nav-link" href="#author">About</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="nav-gh" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-stage">
+        <div class="hero-copy">
+          <h1>{{ENGINE_NAME}}</h1>
+          <p class="hero-lede">
+            Free, open-source Rust UCI engine for Standard Chess, Chess960, and DFRC.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-gold" href="{{LATEST_RELEASE_URL}}" target="_blank" rel="noopener noreferrer">Download Phina {{VERSION}}</a>
+            <a class="link-ivory" href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+          </div>
+          <div class="ledger-figures">
+            <div>
+              <div class="fig-num">{{CAL_ELO_SHORT}}</div>
+              <div class="fig-desc">CCRL 2+1 calibrated (v{{CAL_VERSION}})</div>
+            </div>
+            <div>
+              <div class="fig-num">CCI Listed</div>
+              <div class="fig-desc">{{CCI_HERO_SUMMARY}}</div>
+            </div>
+            <div>
+              <div class="fig-num">FRC / DFRC</div>
+              <div class="fig-desc">Standard, Chess960, and DFRC</div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="emblem-plinth">
+          <img src="assets/phina.png" alt="Phina Chess Engine emblem: black cat inside a golden ring" width="240" height="240" fetchpriority="high">
+          <figcaption class="plinth-caption">
+            <strong>Phina {{VERSION}}</strong> by {{AUTHOR}}. Network <code>{{NET_ID}}</code> is embedded in every binary.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="downloads" class="walnut-band">
+      <div class="container">
+        <h2 class="sec-title">Download Phina {{VERSION}}</h2>
+        <p class="sec-intro">Pick your operating system and processor. Every binary includes <code>{{NET_ID}}</code> and runs standalone.</p>
+
+        <div class="os-tabs" role="tablist" aria-label="Operating system builds">
+          <button type="button" id="tab-win" class="os-tab" role="tab" data-os="win" aria-controls="panel-win" aria-selected="true" tabindex="0">Windows</button>
+          <button type="button" id="tab-linux" class="os-tab" role="tab" data-os="linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux</button>
+          <button type="button" id="tab-macos" class="os-tab" role="tab" data-os="macos" aria-controls="panel-macos" aria-selected="false" tabindex="-1">macOS</button>
+          <button type="button" id="tab-net" class="os-tab" role="tab" data-os="net" aria-controls="panel-net" aria-selected="false" tabindex="-1">Network and SHA-256</button>
+        </div>
+
+        <div class="dl-panel">
+          <div id="panel-win" class="dl-group" role="tabpanel" aria-labelledby="tab-win" data-group="win">
+{{DOWNLOADS_WIN}}
+          </div>
+          <div id="panel-linux" class="dl-group" role="tabpanel" aria-labelledby="tab-linux" data-group="linux" hidden>
+{{DOWNLOADS_LINUX}}
+          </div>
+          <div id="panel-macos" class="dl-group" role="tabpanel" aria-labelledby="tab-macos" data-group="macos" hidden>
+{{DOWNLOADS_MACOS}}
+          </div>
+          <div id="panel-net" class="dl-group" role="tabpanel" aria-labelledby="tab-net" data-group="net" hidden>
+{{DOWNLOADS_NET}}
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-box">
+            <h3>Set up your engine</h3>
+            <p>Phina works in any UCI chess interface with no extra network download.</p>
+            <ol class="setup-steps">
+              <li>Open a chess GUI such as <strong>CuteChess</strong>, <strong>BanksiaGUI</strong>, <strong>En Croissant</strong>, <strong>Arena</strong>, or <strong>Nibbler</strong>.</li>
+              <li>Add a UCI engine and select the Phina binary you downloaded.</li>
+              <li>Start playing or analyzing. Turn on <code>UCI_Chess960</code> to play Chess960 or DFRC.</li>
+            </ol>
+          </div>
+
+          <div class="setup-box">
+            <div class="term-head">
+              <h3>Test from a terminal</h3>
+              <button type="button" id="copy-uci" class="copy-btn">Copy commands</button>
+            </div>
+            <pre id="uci-commands" class="uci-snippet">uci
+isready
+position startpos
+go movetime 1000
+quit</pre>
+            <p id="copy-status" class="sr-only" aria-live="polite"></p>
+            <p class="term-note">You can also run <code>phina verify-nnue</code> or <code>phina bench</code> to verify SIMD parity and node speed on your CPU.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ratings" class="ebony-band">
+      <div class="container">
+        <h2 class="sec-title">Ratings and Verification</h2>
+        <p class="sec-intro">Tracked independently on Computer Chess Index (CCI) and verified locally across {{CAL_GAMES}}-game Bayesian Elo gauntlets.</p>
+
+        <div class="ratings-grid">
+          <article class="rating-panel">
+            <h3>Computer Chess Index (CCI)</h3>
+            <p>
+              Independent testers at CCI track Phina using Cute-Chess and Bayesian-Elo. Published <strong>v{{CCI_RATED_VERSION}}</strong> ratings span STC, LTC, and VLTC, and CCI already indexes <strong>v{{CCI_LATEST_VERSION}}</strong> ({{CCI_LATEST_DATE}}) as the latest release.
+            </p>
+            <dl class="score-list">
+              <div class="score-row"><dt>CCI E1 VLTC (2m24s+1.12s)</dt><dd>{{CCI_E1_VLTC}}</dd></div>
+              <div class="score-row"><dt>CCI E1 LTC (60+0.60s)</dt><dd>{{CCI_E1_LTC}}</dd></div>
+              <div class="score-row"><dt>CCI P1 VLTC (2m24s+1.12s)</dt><dd>{{CCI_P1_VLTC}}</dd></div>
+              <div class="score-row"><dt>CCI P1 LTC (60+0.60s)</dt><dd>{{CCI_P1_LTC}}</dd></div>
+              <div class="score-row"><dt>Latest indexed version</dt><dd>v{{CCI_LATEST_VERSION}} ({{CCI_LATEST_DATE}})</dd></div>
+            </dl>
+            <div class="ext-links">
+              <a href="{{CCI_PROFILE_URL}}" target="_blank" rel="noopener noreferrer">View Phina on CCI</a>
+              <a href="{{CCI_LIST_URL}}" target="_blank" rel="noopener noreferrer">Open CCI Rating List</a>
+            </div>
+          </article>
+
+          <article class="rating-panel">
+            <h3>v{{CAL_VERSION}} Local Match Calibration</h3>
+            <p>
+              Phina <strong>v{{CAL_VERSION}}</strong> with <code>{{NET_ID}}</code> played {{CAL_GAMES}} games (500 per opponent, {{CAL_TC}}, 64 MB, 1T) against {{CAL_OPPONENTS}} CCRL Blitz engines with zero crashes, time forfeits, or illegal moves.
+            </p>
+            <dl class="score-list">
+              <div class="score-row"><dt>CCRL Blitz 2+1 calibration</dt><dd>{{CAL_ELO}}</dd></div>
+              <div class="score-row"><dt>{{CAL_GAMES}}-game score</dt><dd>{{CAL_SCORE}}</dd></div>
+              <div class="score-row"><dt>NNUE SIMD parity check</dt><dd>0 cp diff ({{CAL_PARITY}} evals)</dd></div>
+              <div class="score-row"><dt>Deterministic 1T bench</dt><dd>{{CAL_BENCH_1T}}</dd></div>
+              <div class="score-row"><dt>4-thread SMP bench</dt><dd>{{CAL_BENCH_4T}}</dd></div>
+            </dl>
+            <div class="ext-links">
+              <a href="{{REPO_URL}}/blob/main/docs/ELO_LEDGER.md" target="_blank" rel="noopener noreferrer">Read full Elo Ledger</a>
+              <a href="{{REPO_URL}}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Read v{{VERSION}} Changelog</a>
+            </div>
+          </article>
+{{ADDITIONAL_RATINGS_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <section id="craft" class="walnut-band">
+      <div class="container">
+        <h2 class="sec-title">Inside Phina</h2>
+        <p class="sec-intro">Phina scores positions with an embedded neural network and searches candidate lines with multi-threaded alpha-beta pruning.</p>
+
+        <div class="craft-split">
+          <article class="craft-lead">
+            <h3>Embedded {{NET_ID}} NNUE</h3>
+            <p>
+              The built-in <code>{{NET_ARCH}}</code> network maintains independent White and Black 16-king-bucket perspectives with horizontal mirroring and a per-thread <code>[2][2][16]</code> Finny Table.
+            </p>
+            <p>
+              AVX-512+VNNI, inlined AVX2+BMI2, and ARM64 NEON kernels match the scalar reference to 0 centipawns across {{CAL_PARITY}} static, perft, and multi-threaded checks.
+            </p>
+          </article>
+
+          <div class="craft-stack">
+            <article class="craft-note">
+              <h3>Search and Parallel Play</h3>
+              <p>Principal Variation Search with iterative deepening, aspiration windows, 64-byte clustered transposition table, milliply LMR, ProbCut, Singular Extensions, 5-way correction history, and Lazy SMP thread voting up to 256 threads.</p>
+            </article>
+            <article class="craft-note">
+              <h3>Board, Variants, and Standalone Core</h3>
+              <p>BMI2 PEXT slider attacks (with magic bitboard fallback), Cuckoo repetition detection, native X-FEN and Shredder-FEN castling for Chess960 and DFRC, <code>UCI_ShowWDL</code>, and <code>NormalizeEval</code>. Written from scratch in Rust using only <code>std</code> and <code>std::arch</code>.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="qa" class="ebony-band">
+      <div class="container">
+        <h2 class="sec-title">Common Questions</h2>
+        <p class="sec-intro">Direct answers on choosing a binary, GUI installation, variants, and ratings.</p>
+
+        <div class="qa-list">
+          <details class="qa-item" open>
+            <summary>What is Phina Chess Engine?</summary>
+            <p>Phina is a free, open-source Rust UCI chess engine created and maintained by {{AUTHOR}}. It runs on Windows, Linux, and macOS and plays Standard Chess, Chess960 (FRC), and Double Fischer Random Chess (DFRC).</p>
+          </details>
+          <details class="qa-item">
+            <summary>Which Phina build should I download?</summary>
+            <p>On Windows with modern Intel or AMD Zen 3+ processors, download the AVX2+BMI2 PGO binary. Pick avx512-vnni on Intel 11th+ Gen or AMD Zen 4+, avx2 on Zen 1/2, popcnt on older 64-bit CPUs, and aarch64-neon on Apple Silicon or ARM64 Linux.</p>
+          </details>
+          <details class="qa-item">
+            <summary>How do I install Phina in a chess GUI?</summary>
+            <p>Open CuteChess, BanksiaGUI, En Croissant, Arena, or Nibbler, add a UCI engine, and pick the Phina executable you downloaded. Every binary embeds {{NET_ID}} at compile time, so no separate .nnue file is needed.</p>
+          </details>
+          <details class="qa-item">
+            <summary>How strong is Phina, and who tests it?</summary>
+            <p>Computer Chess Index (CCI) tracks Phina independently, publishing v{{CCI_RATED_VERSION}} VLTC ratings of {{CCI_E1_VLTC}} on E1 and {{CCI_P1_VLTC}} on P1 while indexing v{{CCI_LATEST_VERSION}} as the latest release. Across a {{CAL_GAMES}}-game local CCRL Blitz 2+1 gauntlet, Phina {{CAL_VERSION}} calibrates at {{CAL_ELO}} with zero crashes or forfeits.</p>
+          </details>
+          <details class="qa-item">
+            <summary>How do I play Chess960 or DFRC with Phina?</summary>
+            <p>Turn on UCI_Chess960 in your chess GUI and load a Chess960 or Double Fischer Random starting position. Phina parses X-FEN and Shredder-FEN castling directly and evaluates asymmetric starting ranks natively.</p>
+          </details>
+          <details class="qa-item">
+            <summary>Who created Phina Chess Engine?</summary>
+            <p>{{AUTHOR}} created and maintains Phina Chess Engine and its default NNUE network {{NET_ID}} under the {{LICENSE}} license.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="author" class="site-footer">
+    <div class="container">
+      <div class="creator-row">
+        <img src="assets/phina.png" alt="Phina Chess Engine emblem" width="112" height="112">
+        <div>
+          <h2>About Phina</h2>
+          <p>
+            <strong>{{AUTHOR}}</strong> created and maintains Phina Chess Engine (v{{VERSION}}) and <code>{{NET_ID}}</code> under the {{LICENSE_LABEL}} license. Cite Phina in rating lists, benchmarks, or articles using <code>CITATION.cff</code>.
+          </p>
+          <div class="creator-links">
+            <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">Source code</a>
+            <a href="{{REPO_URL}}/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+            <a href="{{REPO_URL}}/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+            <a href="{{CCI_PROFILE_URL}}" target="_blank" rel="noopener noreferrer">CCI Engine Profile</a>
+            <a href="{{REPO_URL}}/blob/main/docs/nnue-contract.md" target="_blank" rel="noopener noreferrer">NNUE Technical Spec</a>
+            <a href="{{REPO_URL}}/blob/main/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll("[data-os]"));
+    const groups = Array.from(document.querySelectorAll("[data-group]"));
+
+    function activateTab(targetTab, moveFocus) {
+      const key = targetTab.dataset.os;
+      tabs.forEach((t) => {
+        const active = t === targetTab;
+        t.setAttribute("aria-selected", active ? "true" : "false");
+        t.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      groups.forEach((grp) => {
+        grp.hidden = grp.dataset.group !== key;
+      });
+      if (moveFocus) targetTab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab, false));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          activateTab(tabs[(idx + 1) % tabs.length], true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          activateTab(tabs[0], true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          activateTab(tabs[tabs.length - 1], true);
+        }
+      });
+    });
+
+    const copyBtn = document.getElementById("copy-uci");
+    const copyStatus = document.getElementById("copy-status");
+    copyBtn.addEventListener("click", async () => {
+      const txt = document.getElementById("uci-commands").textContent;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          copied = true;
+        }
+      } catch (_) {}
+      copyBtn.textContent = copied ? "Copied" : "Select text to copy";
+      copyStatus.textContent = copied ? "UCI test commands copied to clipboard." : "Clipboard blocked; select the commands manually.";
+      setTimeout(() => {
+        copyBtn.textContent = "Copy commands";
+        copyStatus.textContent = "";
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
